@@ -1,0 +1,94 @@
+{
+  "name": "nexet",
+  "version": "1.1.6",
+  "description": "Nexet 1.1.6 corrige definitivamente el botón Nueva playlist del navbar.",
+  "main": "src/main/main.js",
+  "author": "Eduardo Castillo",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "dist": "electron-builder --win nsis",
+    "portable": "electron-builder --win portable",
+    "check": "node --check src/main/main.js && node --check src/preload/preload.js && node --check src/renderer/assets/renderer.js",
+    "security:audit": "node scripts/security-audit.js",
+    "integrity:generate": "node scripts/generate-bin-manifest.js",
+    "release:check": "npm run check && npm run smoke:test && npm run test:download-ipc && npm run test:playlists && npm run test:navbar-usb && npm run test:playlist-navbar && npm run security:audit && node scripts/verify-release.js",
+    "smoke:test": "node scripts/smoke-test.js",
+    "build:windows": "npm run prepare:binaries && npm run release:check && electron-builder --win nsis portable && node scripts/post-build-check.js",
+    "build:installer": "npm run prepare:binaries && npm run release:check && electron-builder --win nsis && node scripts/post-build-check.js",
+    "build:portable": "npm run prepare:binaries && npm run release:check && electron-builder --win portable && node scripts/post-build-check.js",
+    "prepare:binaries": "node scripts/prepare-binaries.js",
+    "test:download-ipc": "node scripts/download-ipc-regression-test.js",
+    "test:playlists": "node scripts/playlist-regression-test.js",
+    "test:navbar-usb": "node scripts/navbar-usb-regression-test.js",
+    "test:playlist-navbar": "node scripts/playlist-navbar-button-test.js"
+  },
+  "devDependencies": {
+    "electron": "43.1.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "mx.eduardo.nexet",
+    "productName": "Nexet",
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "installer"
+    },
+    "files": [
+      "src/**/*",
+      "data/**/*",
+      "media/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "media",
+        "to": "media",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "Nexet-${version}-${arch}.${ext}",
+      "requestedExecutionLevel": "asInvoker",
+      "verifyUpdateCodeSignature": true,
+      "signAndEditExecutable": true,
+      "icon": "media/nexet.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "installerIcon": "media/nexet.ico",
+      "uninstallerIcon": "media/nexet.ico",
+      "installerHeaderIcon": "media/nexet.ico",
+      "artifactName": "Nexet-Setup-${version}-${arch}.${ext}"
+    },
+    "asarUnpack": [],
+    "icon": "media/nexet.ico",
+    "portable": {
+      "artifactName": "Nexet-Portable-${version}-${arch}.${ext}"
+    }
+    
+  }
+  
+}
